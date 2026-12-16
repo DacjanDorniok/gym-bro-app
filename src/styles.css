@@ -295,3 +295,8 @@ textarea.input { height: auto; min-height: 96px; padding: 14px 16px; resize: non
 .logo { width: 72px; height: 72px; border-radius: 20px; background: var(--accent); color: var(--text-on-accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px #47d5aa59; }
 .spinner { width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* iOS home-screen app: never shorter than the physical screen */
+@media (display-mode: standalone) {
+  .app, .auth, .scrim { height: max(var(--app-h, 100%), 100vh, 100lvh); }
+}

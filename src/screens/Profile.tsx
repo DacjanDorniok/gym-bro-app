@@ -70,7 +70,8 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
 
         <div style={{ marginTop: 16 }} className="col gap-8">
           <Button block variant="danger" onClick={() => setOut(true)}>Sign out</Button>
-          <div className="body-s t-muted" style={{ textAlign: 'center' }}>Gym Bro · v1.0</div>
+          <div className="body-s t-muted" style={{ textAlign: 'center' }}>Gym Bro · v{__APP_VERSION__}</div>
+          <div className="label-s" style={{ textAlign: 'center', color: 'var(--text-disabled)' }}>{screenInfo()}</div>
         </div>
       </div>
       {out && <Confirm title="Sign out?" text={store.user.local ? 'Your data stays on this phone. Sign in again with the same email and password to get it back.' : 'Your data is backed up in your account. Sign in again on any device to get it back.'} confirm="Sign out" onClose={() => setOut(false)} onConfirm={signOut} />}
@@ -81,3 +82,12 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
 
 export { clearUserDb };
 const pl = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+function screenInfo() {
+  const st = (navigator as unknown as { standalone?: boolean }).standalone || window.matchMedia('(display-mode: standalone)').matches;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe); const sat = cs.paddingTop, sab = cs.paddingBottom; probe.remove();
+  return `screen ${window.screen.width}×${window.screen.height} · view ${window.innerWidth}×${window.innerHeight} · app ${getComputedStyle(document.documentElement).getPropertyValue('--app-h') || '–'} · safe ${parseInt(sat)}/${parseInt(sab)} · ${st ? 'home screen' : 'browser'}`;
+}

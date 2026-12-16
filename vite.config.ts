@@ -5,12 +5,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Served from https://dacjandorniok.github.io/gym-bro-app/
 const base = process.env.BASE_PATH ?? '/gym-bro-app/';
 
+const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify('1.1 · ' + stamp) },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['apple-touch-icon.png', 'icon-192.png'],
       manifest: {
         name: 'Gym Bro',
@@ -32,6 +36,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
