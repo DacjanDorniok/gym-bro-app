@@ -47,7 +47,7 @@ export function Home() {
           <div className="card lg col gap-16" style={{ boxShadow: 'inset 0 0 0 1px #47d5aa55' }}>
             <div className="row between"><span className="pill" style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}><span className="live-dot" style={{ width: 6, height: 6 }} /> Training in progress</span><span className="data-m">{clock(sessionDuration(active.data))}</span></div>
             <div className="display-l">{active.data.name}</div>
-            <div className="body-s t-secondary">{sessionSets(active.data)} sets done · {active.data.entries.length} exercises</div>
+            <div className="body-s t-secondary">{sessionSets(active.data)} {sessionSets(active.data) === 1 ? 'set' : 'sets'} done · {active.data.entries.length} {active.data.entries.length === 1 ? 'exercise' : 'exercises'}</div>
             <Button block glow icon="play" onClick={() => nav.push({ name: 'live' })}>Resume training</Button>
           </div>
         ) : tp ? (
