@@ -8,14 +8,10 @@ import { registerSW } from 'virtual:pwa-register';
 const updateSW = registerSW({ immediate: true, onRegisteredSW(_url, reg) { if (!reg) return; const check = () => reg.update().catch(() => {}); setInterval(check, 60 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); }); } });
 void updateSW;
 
-// iOS home-screen apps report a viewport that is shorter than the screen by the
-// status bar height, while still drawing from the very top. Size the app to the
-// real screen height in standalone mode so nothing is pushed up.
+// Size the app to the area iOS actually gives the web view (it can be shorter
+// than the physical screen in home-screen mode).
 function fitViewport() {
-  const standalone = (navigator as unknown as { standalone?: boolean }).standalone || window.matchMedia('(display-mode: standalone)').matches;
-  const portrait = window.innerHeight >= window.innerWidth;
-  const h = standalone && portrait ? Math.max(window.innerHeight, window.screen.height) : window.innerHeight;
-  document.documentElement.style.setProperty('--app-h', h + 'px');
+  document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
 }
 fitViewport();
 window.addEventListener('resize', fitViewport);
