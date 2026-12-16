@@ -16,8 +16,6 @@ export function Home() {
   useNow(30000);
 
   const now = new Date();
-  const hour = now.getHours();
-  const greet = hour < 5 ? 'Late one' : hour < 12 ? 'Morning' : hour < 18 ? 'Hi' : 'Evening';
   const tp = todaysPlan(plans);
   const done = weekDays(sessions);
   const plannedDays = new Set(plans.flatMap((p) => p.data.days));
@@ -32,12 +30,13 @@ export function Home() {
 
   return (
     <>
+      <img className="home-bg" src={import.meta.env.BASE_URL + 'home-bg.jpg'} alt="" />
       <div className="band home" />
       <div className="statusbar-space" />
       <div className="hdr" style={{ paddingTop: 8 }}>
         <div className="grow col gap-4">
-          <span className="label-s t-secondary">{fmtDate(now.toISOString())}</span>
-          <span className="h1 ellipsis">{greet}, {profile.name || 'there'}</span>
+          <span className="label-s t-muted">{now.toLocaleDateString('en-GB', { weekday: 'short' })} · {now.getDate()} {now.toLocaleDateString('en-GB', { month: 'short' })}</span>
+          <span className="h1 ellipsis">Hi, {profile.name || 'there'}</span>
         </div>
         <IconBtn name="search" label="Search exercises" onClick={() => nav.setTab('exercises')} />
         <IconBtn name="user" label="Profile" onClick={() => nav.push({ name: 'profile' })} />

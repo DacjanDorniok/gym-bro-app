@@ -25,7 +25,7 @@ export function ExercisePicker({ onClose, onPick, multi = true, title = 'Add exe
           const on = sel.includes(e.id);
           return (
             <button key={e.id} className="list-row tap" onClick={() => toggle(e.id)} style={{ background: on ? 'var(--accent-subtle)' : 'var(--bg-raised)', minHeight: 56 }}>
-              <span className="lead exercise" style={{ width: 36, height: 36 }}><Icon name="dumbbell" size={18} /></span>
+              <span className="lead exercise" style={{ width: 40, height: 40 }}><Icon name="dumbbell" size={18} /></span>
               <span className="grow col" style={{ minWidth: 0 }}>
                 <span className="body-m-strong ellipsis">{e.data.name}</span>
                 <span className="body-s t-muted ellipsis">{e.data.muscles.join(', ')} · {e.data.equipment}</span>

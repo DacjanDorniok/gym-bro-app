@@ -139,7 +139,7 @@ export function Live() {
             <span className="label-s t-secondary">Exercise {s.current + 1} of {s.entries.length}</span>
             <div className="segbar">{s.entries.map((e, i) => <i key={i} className={firstOpen(e.sets) < 0 && e.sets.length ? 'on' : ''} style={i === s.current && firstOpen(e.sets) >= 0 ? { background: '#47d5aa80' } : undefined} />)}</div>
           </div>
-          <button className="row gap-12 tap" style={{ textAlign: 'left' }} onClick={() => setSwitcher(true)}>
+          <button className="row gap-16 tap" style={{ textAlign: 'left' }} onClick={() => setSwitcher(true)}>
             <Emblem ctx="exercise" size={52} />
             <span className="grow col" style={{ minWidth: 0 }}>
               <span className="h2 ellipsis">{entry?.name}</span>
@@ -149,7 +149,7 @@ export function Live() {
           </button>
 
           {resting ? (
-            <div className="card lg col center gap-12" style={{ textAlign: 'center', padding: 20 }}>
+            <div className="card lg col center gap-16" style={{ textAlign: 'center' }}>
               <span className="label-s t-muted">Rest</span>
               <span style={{ font: '700 64px/72px var(--f-mono)', color: 'var(--warning)', letterSpacing: '-0.02em' }}>{clock(restLeft + 0.99)}</span>
               <div className="bar-track" style={{ width: '100%' }}><i style={{ width: `${Math.max(0, Math.min(100, (restLeft / s.rest) * 100))}%`, background: 'var(--warning)' }} /></div>
@@ -160,7 +160,7 @@ export function Live() {
               </div>
             </div>
           ) : curSet ? (
-            <div className="col gap-12">
+            <div className="col gap-16">
               <span className="label-m t-accent">Set {setIdx + 1} of {entry!.sets.length}</span>
               <BigStepper kind="weight" label={ex?.type === 'bodyweight' ? 'Extra weight in kg' : 'Weight in kg'} value={curSet.w} step={store.profile.weightStep} onChange={(w) => setCur({ w })} />
               <BigStepper kind="reps" label={ex?.timed ? 'Seconds' : 'Reps'} value={curSet.r} step={ex?.timed ? 5 : 1} decimals={0} onChange={(r) => setCur({ r })} />
@@ -233,7 +233,7 @@ export function Live() {
               const d = e.sets.filter((x) => x.done).length;
               return (
                 <div key={i} className="list-row" style={{ background: i === s.current ? 'var(--accent-subtle)' : 'var(--bg-raised)', paddingRight: 8 }}>
-                  <button className="row gap-12 grow" style={{ textAlign: 'left', minWidth: 0 }} onClick={() => { upd((x) => ({ ...x, current: i, restUntil: undefined })); setSwitcher(false); }}>
+                  <button className="row gap-16 grow" style={{ textAlign: 'left', minWidth: 0 }} onClick={() => { upd((x) => ({ ...x, current: i, restUntil: undefined })); setSwitcher(false); }}>
                     <span className={`set-dot ${d === e.sets.length && d ? 'done' : i === s.current ? 'now' : 'next'}`}>{d === e.sets.length && d ? <Icon name="check" size={14} /> : i + 1}</span>
                     <span className="grow col" style={{ minWidth: 0 }}><span className="body-m-strong ellipsis">{e.name}</span><span className="body-s t-muted">{d} of {e.sets.length} sets</span></span>
                   </button>
@@ -305,7 +305,7 @@ export function Summary({ id }: { id: string }) {
           <div className="card grow col gap-8" style={{ flex: 0.7 }}><span className="label-s t-secondary">Sets</span><span className="data-l">{sessionSets(s)}</span></div>
         </div>
         {recs.map((r) => (
-          <div key={r.exerciseId} className="card row gap-12" style={{ background: 'var(--orchid-subtle)' }}>
+          <div key={r.exerciseId} className="card row gap-16" style={{ background: 'var(--orchid-subtle)' }}>
             <span className="emblem" style={{ width: 40, height: 40, background: '#bd77d140', color: 'var(--orchid)' }}><Icon name="trophy" size={20} /></span>
             <span className="grow col"><span className="body-m-strong">New record</span><span className="body-s t-secondary">{r.name} · {r.text}</span></span>
             <span className="data-m t-orchid">{r.delta}</span>
@@ -362,13 +362,13 @@ export function SessionDetail({ id }: { id: string }) {
           <div className="card grow col gap-8" style={{ flex: 0.7 }}><span className="label-s t-secondary">Sets</span><span className="data-l">{sessionSets(s)}</span></div>
         </div>
         {s.entries.map((e, ei) => (
-          <div key={ei} className="card col gap-12">
-            <button className="row gap-12" style={{ textAlign: 'left' }} onClick={() => store.exMap.get(e.exerciseId) && nav.push({ name: 'exercise', id: e.exerciseId })}>
-              <span className="lead exercise" style={{ width: 36, height: 36, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="dumbbell" size={18} /></span>
+          <div key={ei} className="card col gap-16">
+            <button className="row gap-16" style={{ textAlign: 'left' }} onClick={() => store.exMap.get(e.exerciseId) && nav.push({ name: 'exercise', id: e.exerciseId })}>
+              <span className="lead exercise" style={{ width: 40, height: 40, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="dumbbell" size={18} /></span>
               <span className="body-m-strong grow">{e.name}</span>
             </button>
             {e.sets.map((st, si) => (
-              <button key={si} className="row gap-12" style={{ padding: '4px 0' }} onClick={() => setEdit({ e: ei, s: si })}>
+              <button key={si} className="row gap-16" style={{ padding: '4px 0' }} onClick={() => setEdit({ e: ei, s: si })}>
                 <span className="set-dot next">{si + 1}</span><span className="data-m grow" style={{ textAlign: 'left' }}>{num(st.w, 2)} kg × {st.r}</span><Icon name="edit" size={16} style={{ color: 'var(--text-muted)' }} />
               </button>
             ))}

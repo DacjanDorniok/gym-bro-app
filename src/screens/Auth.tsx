@@ -90,7 +90,7 @@ export function AuthScreen({ onUser, recovery, onRecovered }: { onUser: (u: AppU
               <span>{mode === 'newpass' ? 'New password' : 'Password'}</span>
               <div style={{ position: 'relative' }}>
                 <input className="input" type={show ? 'text' : 'password'} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} placeholder={mode === 'signin' ? 'Your password' : 'At least 8 characters'} value={pass} onChange={(e) => setPass(e.target.value)} style={{ paddingRight: 72 }} />
-                <button type="button" className="link" onClick={() => setShow(!show)} style={{ position: 'absolute', right: 16, top: 14 }}>{show ? 'Hide' : 'Show'}</button>
+                <button type="button" className="link" onClick={() => setShow(!show)} style={{ position: 'absolute', right: 16, top: 12 }}>{show ? 'Hide' : 'Show'}</button>
               </div>
             </label>
           )}

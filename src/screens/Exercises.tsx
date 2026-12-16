@@ -232,7 +232,7 @@ export function ExerciseEdit({ id }: { id?: string }) {
           <div className="row gap-8 wrap">{EQUIPMENT.map((m) => <button key={m} className={`chip ${ex.equipment === m ? 'on' : ''}`} onClick={() => set({ equipment: m })}>{m}</button>)}</div>
         </div>
         <div className="field"><span>Default sets</span>
-          <div className="card col gap-12">
+          <div className="card col gap-16">
             <div className="row between"><span className="body-m">Sets</span><MiniStepper value={ex.defaultSets.length} step={1} decimals={0} label="Sets" onChange={(n) => setDefaults(n, first.w, first.r)} /></div>
             <div className="row between"><span className="body-m">{ex.type === 'bodyweight' ? 'Extra weight (kg)' : 'Weight (kg)'}</span><MiniStepper value={first.w} step={store.profile.weightStep} label="Weight" onChange={(w) => setDefaults(ex.defaultSets.length, w, first.r)} /></div>
             <div className="row between"><span className="body-m">{ex.timed ? 'Seconds' : 'Reps'}</span><MiniStepper value={first.r} step={ex.timed ? 5 : 1} decimals={0} label="Reps" onChange={(r) => setDefaults(ex.defaultSets.length, first.w, r)} /></div>
@@ -243,7 +243,7 @@ export function ExerciseEdit({ id }: { id?: string }) {
       <div className="footer fade"><Button block glow onClick={save}>{id ? 'Save changes' : 'Save exercise'}</Button></div>
       {saved && (
         <Sheet onClose={() => { setSaved(null); nav.replace({ name: 'exercise', id: saved }); }}>
-          <div className="row gap-12"><span className="set-dot done" style={{ width: 40, height: 40, borderRadius: 20 }}><Icon name="check" size={20} /></span><div className="col"><span className="h3">{ex.name} saved</span><span className="body-s t-muted">What do you want to do next?</span></div></div>
+          <div className="row gap-16"><span className="set-dot done" style={{ width: 40, height: 40, borderRadius: 20 }}><Icon name="check" size={20} /></span><div className="col"><span className="h3">{ex.name} saved</span><span className="body-s t-muted">What do you want to do next?</span></div></div>
           <SavedOptions id={saved} onStart={() => { nav.pop(); startExercise(saved); }} onDone={() => { setSaved(null); nav.replace({ name: 'exercise', id: saved }); }} />
         </Sheet>
       )}

@@ -188,7 +188,7 @@ export function useNow(ms = 1000) {
 }
 
 // ---------- Charts (hand-drawn SVG, no library) ----------
-export function LineChart({ points, height = 140, color = 'var(--accent)', unit = '' }: { points: { x: number; y: number; label?: string }[]; height?: number; color?: string; unit?: string }) {
+export function LineChart({ points, height = 144, color = 'var(--accent)', unit = '' }: { points: { x: number; y: number; label?: string }[]; height?: number; color?: string; unit?: string }) {
   const W = 320, H = height, pad = { l: 8, r: 8, t: 12, b: 20 };
   if (points.length < 2) return <div className="body-s t-muted" style={{ height: H, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>Log this a couple of times to see your progress line.</div>;
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
@@ -213,7 +213,7 @@ export function LineChart({ points, height = 140, color = 'var(--accent)', unit 
   );
 }
 
-export function BarChart({ bars, goal, color = 'var(--accent)', height = 140 }: { bars: { label: string; value: number; hi?: boolean }[]; goal?: number; color?: string; height?: number }) {
+export function BarChart({ bars, goal, color = 'var(--accent)', height = 144 }: { bars: { label: string; value: number; hi?: boolean }[]; goal?: number; color?: string; height?: number }) {
   const max = Math.max(1, goal || 0, ...bars.map((b) => b.value));
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height, position: 'relative' }}>

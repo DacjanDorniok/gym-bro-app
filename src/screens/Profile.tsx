@@ -43,7 +43,7 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
           <Emblem ctx="home" icon="user" size={56} />
           <div className="col grow" style={{ minWidth: 0 }}><span className="h2 ellipsis">{p.name || 'You'}</span><span className="body-s t-muted ellipsis">{store.user.email}</span></div>
         </div>
-        <button className="card row gap-12 tap" style={{ textAlign: 'left' }} onClick={() => store.syncNow()}>
+        <button className="card row gap-16 tap" style={{ textAlign: 'left' }} onClick={() => store.syncNow()}>
           <span className={store.sync === 'error' ? 't-danger' : 't-accent'}>{store.sync === 'syncing' ? <span className="spinner" /> : <Icon name={store.user.local ? 'lock' : store.sync === 'error' ? 'warning' : 'check'} size={20} />}</span>
           <span className="grow col"><span className="body-m-strong">{store.user.local ? 'Phone-only account' : 'Cloud backup'}</span><span className="body-s t-muted">{syncText}</span></span>
         </button>
@@ -56,7 +56,7 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
           <div className="row between"><span className="col"><span className="body-m">Default rest</span><span className="body-s t-muted">Seconds, for new trainings</span></span><MiniStepper value={p.restDefault} step={15} decimals={0} label="Default rest" onChange={(v) => set({ restDefault: v })} /></div>
           <div className="divider" />
           <div className="row between"><span className="col"><span className="body-m">Weight step</span><span className="body-s t-muted">kg per tap on + / −</span></span>
-            <div className="row gap-4">{[1, 1.25, 2.5, 5].map((v) => <button key={v} className={`chip ${p.weightStep === v ? 'on' : ''}`} style={{ padding: '0 10px' }} onClick={() => set({ weightStep: v })}>{v}</button>)}</div>
+            <div className="row gap-4">{[1, 1.25, 2.5, 5].map((v) => <button key={v} className={`chip ${p.weightStep === v ? 'on' : ''}`} style={{ padding: '0 8px' }} onClick={() => set({ weightStep: v })}>{v}</button>)}</div>
           </div>
         </div>
 

@@ -104,7 +104,7 @@ export function PlanDetail({ id }: { id: string }) {
           <div className="divider" />
           <div className="row between">
             <span className="row gap-8"><Icon name="timer" size={18} style={{ color: 'var(--text-muted)' }} /><span className="body-m">Rest timer{plan.rest ? ` · ${plan.rest} s` : ''}</span></span>
-            <span className="row gap-12">
+            <span className="row gap-16">
               {plan.rest > 0 && <MiniStepper value={plan.rest} step={15} label="Rest seconds" decimals={0} onChange={(v) => update({ rest: Math.max(15, v) })} />}
               <Toggle on={plan.rest > 0} label="Rest timer" onChange={(v) => update({ rest: v ? store.profile.restDefault || 90 : 0 })} />
             </span>
@@ -116,7 +116,7 @@ export function PlanDetail({ id }: { id: string }) {
             {plan.items.map((it, i) => {
               const ex = store.exMap.get(it.exerciseId);
               return (
-                <div key={it.exerciseId + i} className="list-row" style={{ paddingRight: 12 }}>
+                <div key={it.exerciseId + i} className="list-row" style={{ paddingRight: 16 }}>
                   <button className="row gap-16 grow tap" style={{ textAlign: 'left', minWidth: 0 }} onClick={() => setEditIdx(i)}>
                     <span className="lead exercise num">{String(i + 1).padStart(2, '0')}</span>
                     <span className="grow col" style={{ minWidth: 0 }}>
@@ -124,7 +124,7 @@ export function PlanDetail({ id }: { id: string }) {
                       <span className="body-s t-muted">{setsLabel(it.sets, ex?.type === 'bodyweight')}</span>
                     </span>
                   </button>
-                  <IconBtn name="play" label={`Start from ${ex?.name}`} size={16} onClick={() => startPlan(id, i)} style={{ width: 36, height: 36, background: 'var(--accent-subtle)', color: 'var(--accent)' }} />
+                  <IconBtn name="play" label={`Start from ${ex?.name}`} size={16} onClick={() => startPlan(id, i)} style={{ width: 40, height: 40, background: 'var(--accent-subtle)', color: 'var(--accent)' }} />
                 </div>
               );
             })}
@@ -187,7 +187,7 @@ export function ItemSheet({ item, index, count, onClose, onChange, onRemove, onM
   return (
     <Sheet onClose={onClose} title={ex?.name || 'Exercise'}>
       <div className="col gap-8">
-        <div className="row between label-s t-muted" style={{ padding: '0 4px' }}><span>Set</span><span style={{ marginLeft: 'auto', marginRight: 28 }}>{bw ? 'Extra kg' : 'Weight kg'}</span><span style={{ width: 120, textAlign: 'center' }}>{ex?.timed ? 'Seconds' : 'Reps'}</span></div>
+        <div className="row between label-s t-muted" style={{ padding: '0 4px' }}><span>Set</span><span style={{ marginLeft: 'auto', marginRight: 32 }}>{bw ? 'Extra kg' : 'Weight kg'}</span><span style={{ width: 136, textAlign: 'center' }}>{ex?.timed ? 'Seconds' : 'Reps'}</span></div>
         {item.sets.map((s, i) => (
           <div key={i} className="set-row" style={{ background: 'var(--bg-raised)', gap: 8 }}>
             <span className="set-dot next" style={{ background: 'var(--bg-surface)' }}>{i + 1}</span>
@@ -240,7 +240,7 @@ export function PlanEdit({ id, addExerciseId }: { id?: string; addExerciseId?: s
         </div>
         <div className="card row between">
           <span className="col"><span className="body-m">Rest timer</span><span className="body-s t-muted">Counts down after each set</span></span>
-          <span className="row gap-12">{plan.rest > 0 && <MiniStepper value={plan.rest} step={15} decimals={0} label="Rest seconds" onChange={(v) => set({ rest: Math.max(15, v) })} />}<Toggle on={plan.rest > 0} label="Rest timer" onChange={(v) => set({ rest: v ? 90 : 0 })} /></span>
+          <span className="row gap-16">{plan.rest > 0 && <MiniStepper value={plan.rest} step={15} decimals={0} label="Rest seconds" onChange={(v) => set({ rest: Math.max(15, v) })} />}<Toggle on={plan.rest > 0} label="Rest timer" onChange={(v) => set({ rest: v ? 90 : 0 })} /></span>
         </div>
         <div className="sec-row"><span className="h3">Exercises · {plan.items.length}</span><button className="link row gap-4" onClick={() => setPicker(true)}><Icon name="plus" size={16} />Add</button></div>
         {plan.items.length ? (

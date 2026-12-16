@@ -85,7 +85,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
         <nav className="nav">
           {TABS.map((t) => (
             <button key={t.id} className={nav.tab === t.id ? 'on' : ''} onClick={() => nav.setTab(t.id)}>
-              <Icon name={t.icon} size={24} />{t.label}
+              <Icon name={t.icon} size={28} />{t.label}
             </button>
           ))}
         </nav>

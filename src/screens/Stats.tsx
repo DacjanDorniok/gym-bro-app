@@ -130,9 +130,9 @@ function Progress() {
       {rows.map(({ e, h, bw, first, last, pts }) => {
         const d = Math.round((last - first) * 100) / 100;
         return (
-          <button key={e.id} className="card col gap-12 tap" style={{ textAlign: 'left' }} onClick={() => nav.push({ name: 'exercise', id: e.id })}>
-            <div className="row gap-12">
-              <span className="lead exercise" style={{ width: 36, height: 36, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="dumbbell" size={18} /></span>
+          <button key={e.id} className="card col gap-16 tap" style={{ textAlign: 'left' }} onClick={() => nav.push({ name: 'exercise', id: e.id })}>
+            <div className="row gap-16">
+              <span className="lead exercise" style={{ width: 40, height: 40, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="dumbbell" size={18} /></span>
               <span className="grow col" style={{ minWidth: 0 }}><span className="body-m-strong ellipsis">{e.data.name}</span><span className="body-s t-muted">{h.length} sessions · now {num(last, 2)}{bw ? ' reps' : ' kg'}</span></span>
               {d !== 0 && <span className={`tag ${d > 0 ? 'mint' : 'danger'}`}>{d > 0 ? '+' : ''}{d}{bw ? '' : ' kg'}</span>}
             </div>

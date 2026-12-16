@@ -56,7 +56,7 @@ export function ImportScreen() {
       <NavHeader title="Import a training" pill={<ContextPill ctx="training" label="Training plan" />} onBack={nav.pop} backIcon="x" />
       <div className="content with-footer">
         <div className="body-m t-secondary">Paste a training from notes, a message or a coach’s plan. Use one exercise per line, like <span className="data-m" style={{ fontSize: 14 }}>Bench press 4x8 @ 80</span>. The first line can be the name.</div>
-        <textarea className="input" style={{ minHeight: 180, fontFamily: 'var(--f-mono)', fontSize: 14, lineHeight: '22px' }} placeholder={EXAMPLE} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea className="input" style={{ minHeight: 176, fontFamily: 'var(--f-mono)', fontSize: 14, lineHeight: '22px' }} placeholder={EXAMPLE} value={text} onChange={(e) => setText(e.target.value)} />
         {!text && <Button size="s" variant="ghost" onClick={() => setText(EXAMPLE)}>Use an example</Button>}
         {lines.length > 0 && (
           <>
