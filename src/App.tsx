@@ -13,6 +13,7 @@ import { ImportScreen } from './screens/Import';
 import { Icon, useNow } from './ui/kit';
 import type { IconName } from './ui/icons';
 import { clock, sessionDuration, unlockAudio } from './lib/util';
+import { NativeBridge, toNative } from './native';
 
 export default function App() {
   const [user, setUser] = useState<AppUser | null | undefined>(undefined);
@@ -34,6 +35,8 @@ export default function App() {
     window.addEventListener('pointerdown', u, { once: true });
     return () => window.removeEventListener('pointerdown', u);
   }, []);
+
+  useEffect(() => { if (user === null) toNative({ type: 'signedOut' }); }, [user]);
 
   if (user === undefined) return <div className="app" />;
   if (!user || recovery) return <AuthScreen onUser={(u) => { setRecovery(false); setUser(u); }} recovery={recovery} onRecovered={() => setRecovery(false)} />;
@@ -94,6 +97,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
           ))}
         </nav>
       )}
+      <NativeBridge />
       {store.toastMsg && <div className="toast"><Icon name="check" size={16} style={{ color: 'var(--accent)' }} />{store.toastMsg}</div>}
     </div>
   );

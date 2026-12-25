@@ -7,6 +7,7 @@ import { RestSheet } from '../ui/RestSheet';
 import { ExercisePicker } from '../ui/Picker';
 import { entryChange, exerciseHistory, inRange, pctChange, periodRange, sessionRecords } from '../lib/stats';
 import type { Plan, Session, SessionSet } from '../lib/types';
+import { isAndroidApp, takePendingLive } from '../native';
 import { beep, clock, dur, fmtDate, fmtRest, nowIso, num, restFor, sessionDuration, sessionSets, sessionVolume, setText, uid, vibrate } from '../lib/util';
 
 function firstOpen(sets: SessionSet[]) { const i = sets.findIndex((s) => !s.done); return i; }
@@ -48,11 +49,13 @@ export function Live() {
   useEffect(() => {
     if (!s?.restUntil) return;
     if (restLeft <= 0 && beeped.current !== s.restUntil) {
-      beeped.current = s.restUntil; beep(3); vibrate([200, 100, 200]);
+      beeped.current = s.restUntil; if (!isAndroidApp) { beep(3); vibrate([200, 100, 200]); } // the Android app rings by itself
       store.updateActive((x) => ({ ...x, restUntil: undefined, restTotal: undefined }));
     }
   }, [restLeft, s?.restUntil, store]);
 
+  // opened from "Finish" or "Add exercise" on the Android widget
+  useEffect(() => { const p = takePendingLive(); if (p === 'finish') setFinishAsk(true); if (p === 'addExercise') setPicker(true); }, []);
   // show the timer or the next set, wherever the list was scrolled to
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => { body.current?.scrollTo({ top: 0, behavior: 'smooth' }); }, [resting, s?.current]);

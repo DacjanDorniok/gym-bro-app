@@ -6,6 +6,7 @@ import { clearUserDb } from '../lib/db';
 import { Button, Confirm, Emblem, Icon, MiniStepper, NavHeader, Section } from '../ui/kit';
 import type { Profile as P, Rec } from '../lib/types';
 import { relDay, ymd } from '../lib/util';
+import { isAndroidApp, toNative } from '../native';
 
 export function Profile({ onSignOut }: { onSignOut: () => void }) {
   const store = useStore();
@@ -18,7 +19,9 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
   const set = (patch: Partial<P>) => store.save('profile', 'profile', { ...p, ...patch });
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ app: 'gym-bro', version: 1, exportedAt: new Date().toISOString(), records: store.allRecs() }, null, 1)], { type: 'application/json' });
+    const text = JSON.stringify({ app: 'gym-bro', version: 1, exportedAt: new Date().toISOString(), records: store.allRecs() }, null, 1);
+    if (isAndroidApp) { toNative({ type: 'saveFile', name: `gym-bro-backup-${ymd()}.json`, text }); return; }
+    const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `gym-bro-backup-${ymd()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -59,6 +62,13 @@ export function Profile({ onSignOut }: { onSignOut: () => void }) {
             <div className="row gap-4">{[1, 1.25, 2.5, 5].map((v) => <button key={v} className={`chip ${p.weightStep === v ? 'on' : ''}`} style={{ padding: '0 10px' }} onClick={() => set({ weightStep: v })}>{v}</button>)}</div>
           </div>
         </div>
+
+        {isAndroidApp && (
+          <button className="card row gap-12 tap" style={{ textAlign: 'left' }} onClick={() => toNative({ type: 'addWidget' })}>
+            <span className="lead" style={{ background: 'var(--accent-subtle)', color: 'var(--accent)' }}><Icon name="plus" size={20} /></span>
+            <span className="row-text"><span className="body-m-strong">Add the widget</span><span className="body-s t-muted">Log sets and see your rest time on the Home Screen</span></span>
+          </button>
+        )}
 
         <Section title="Your data" />
         <div className="info-box">{pl(store.sessions.length, 'training')}, {pl(store.plans.length, 'plan')}, {pl(store.exercises.length, 'exercise')} and {pl(store.weights.length, 'weight entry', 'weight entries')}.</div>

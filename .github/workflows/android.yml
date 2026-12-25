@@ -1,0 +1,55 @@
+name: Android app
+
+# Builds the APK, tests it on an emulator and puts the results on the android-build branch.
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Web app for the test (phone-only mode)
+        run: npm ci && VITE_LOCAL=1 BASE_PATH=/ npx vite build --outDir /tmp/web
+      - name: Build
+        id: build
+        run: |
+          mkdir -p /tmp/out && cd android
+          set -o pipefail
+          gradle --no-daemon assembleRelease assembleDebug 2>&1 | tail -80 | tee /tmp/out/build.log
+          cp app/build/outputs/apk/release/*.apk /tmp/out/gym-bro-unsigned.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Serve the web app
+        run: nohup python3 -m http.server 4173 --directory /tmp/web > /dev/null 2>&1 &
+      - name: Emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: OUT=/tmp/out bash android/tools/test.sh android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Results
+        if: always()
+        run: |
+          rm -rf /tmp/res && mkdir /tmp/res && cp -r /tmp/out/. /tmp/res/ && cd /tmp/res
+          git init -q -b android-build && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Android build ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-build

@@ -9,7 +9,7 @@ const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify('2.0 · ' + stamp) },
+  define: { __APP_VERSION__: JSON.stringify('2.1 · ' + stamp) },
   plugins: [
     react(),
     VitePWA({
@@ -33,7 +33,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,jpg,svg,woff2}'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
         skipWaiting: true,
