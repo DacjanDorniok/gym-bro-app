@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
-      matrix: { api: [29, 35] }
-      max-parallel: 1
+      matrix: { api: [29, 34, 35] }
+      max-parallel: 3
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -29,6 +29,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8
           script: bash check.sh ${{ matrix.api }}
       - run: |
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
