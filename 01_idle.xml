@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="rev" value="0" />
+    <string name="ex">{}</string>
+    <string name="idle">{&quot;planId&quot;:&quot;p-t&quot;,&quot;when&quot;:&quot;Today’s plan&quot;,&quot;name&quot;:&quot;Pull Day&quot;,&quot;sub&quot;:&quot;3 exercises · Every day&quot;}</string>
+    <float name="step" value="2.5" />
+    <boolean name="signedOut" value="false" />
+    <int name="acked" value="0" />
+    <string name="base">{}</string>
+</map>

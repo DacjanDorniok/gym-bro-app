@@ -1,0 +1,59 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.dacjandorniok.gymbro.test/com.dacjandorniok.gymbro.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dacjandorniok.gymbro.test/com.dacjandorniok.gymbro.MainActivity
+TotalTime: 4645
+WaitTime: 4684
+Complete
+account
+seeded
+{"bridge":true,"sat":"--app-h: 915px; --sat: 48.761906px; --sab: 24.0px;","nav":true,"h":915}
+20:24:40 --- widget
+pin
+20:24:48 tap 'Add to home screen' at 831 2253
+20:24:56 --- start from the widget
+20:24:58 tap 'Start training' at 540 1342
+00:07 FINISH Exercise 1 of 3 Deadlift Back · Barbell Set 1 of 2 Weight in kg Reps 1 130 kg × 5 2 130 kg × 5 25 s rest after each set ADD SET SKIP COMPLETE SET
+20:25:09 tap more weight
+native: {'cur': 0, 'sets': [['-132.5x5', '-132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': None} [('rev', '1'), ('acked', '1')]
+20:25:11 tap log set
+native: {'cur': 0, 'sets': [['x132.5x5', '-132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': '2026-12-25T20:25:36.675565Z'} [('rev', '2'), ('acked', '2')]
+20:25:14 --- lock screen
+    mShowingDream=false mDreamingLockscreen=false
+    isKeyguardShowing=false
+native: {'cur': 0, 'sets': [['x132.5x5', '-132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': None} [('rev', '3'), ('acked', '3')]
+    NotificationRecord(0x0aa92f9f: pkg=com.dacjandorniok.gymbro.test user=UserHandle{0} id=2147483647 tag=ranker_group importance=4 key=0|com.dacjandorniok.gymbro.test|2147483647|ranker_group|10192|ranker_group: Notification(channel=rest_over shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x702 color=0xff47d5aa groupKey=ranker_group vis=PRIVATE))
+    NotificationRecord(0x003e974a: pkg=com.dacjandorniok.gymbro.test user=UserHandle{0} id=2 tag=null importance=4 key=0|com.dacjandorniok.gymbro.test|2|null|10192: Notification(channel=rest_over shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xff47d5aa category=alarm vis=PUBLIC))
+                android.title=String (Rest is over)
+    NotificationRecord(0x055ea7d8: pkg=com.dacjandorniok.gymbro.test user=UserHandle{0} id=1 tag=null importance=3 key=0|com.dacjandorniok.gymbro.test|1|null|10192: Notification(channel=live shortcut=null contentView=com.dacjandorniok.gymbro.test/0x7f070005 vibrate=null sound=null defaults=0x0 flags=0xa color=0xff47d5aa category=workout vis=PUBLIC))
+                android.title=String (Deadlift)
+                android.title=String (Serial console enabled)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+20:25:47 --- unlock, app closed by the system
+20:25:54 pid after kill: ''
+20:25:54 tap same as last (set 2)
+native: {'cur': 1, 'sets': [['x132.5x5', 'x132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': '2026-12-25T20:26:19.504777Z'} [('rev', '4'), ('acked', '3')]
+20:26:03 tap skip rest
+native: {'cur': 1, 'sets': [['x132.5x5', 'x132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': None} [('rev', '5'), ('acked', '3')]
+20:26:11 --- back in the app
+Fri · 25 Dec Hi, Test Training in progress 01:13 Pull Day 2 sets done · 3 exercises RESUME TRAINING Free training Import Log weight This week 0 of 4 done 21 M 22 T 23 W 24 T 25 F 26 S 27 S Streak 0 we
+native: {'cur': 1, 'sets': [['x132.5x5', 'x132.5x5'], ['-10x8', '-10x8'], ['-70x8']], 'rest': None} [('rev', '5'), ('acked', '5')]
+resume
+01:25 FINISH Exercise 2 of 3 Pull-up Back · Body weight Set 1 of 2 Extra weight in kg Reps 1 +10 kg × 8 2 +10 kg × 8 5 min rest after each set ADD SET SKIP COMPLETE SET
+complete in app
+native: {'cur': 1, 'sets': [['x132.5x5', 'x132.5x5'], ['x10x8', '-10x8'], ['-70x8']], 'rest': '2026-12-25T20:31:24.731Z'} [('rev', '5'), ('acked', '5')]
+after back: tabs
+20:26:32 tap skip rest
+20:26:34 tap same as last
+native: {'cur': 2, 'sets': [['x132.5x5', 'x132.5x5'], ['x10x8', 'x10x8'], ['-70x8']], 'rest': '2026-12-25T20:31:34.353123Z'} [('rev', '7'), ('acked', '7')]
+20:26:36 tap skip rest
+20:26:39 tap same as last
+native: {'cur': 2, 'sets': [['x132.5x5', 'x132.5x5'], ['x10x8', 'x10x8'], ['x70x8']], 'rest': None} [('rev', '9'), ('acked', '9')]
+20:26:41 tap finish
+Finish training? 5 sets logged in 2 min. Sets you didn’t complete won’t be saved. FINISH & SAVE KEEP TRAINING DISCARD TRAINING
+finish
+Fri · 25 Dec Hi, Test Today’s plan Pull Day 3 exercises · ~15 min · Back START TRAINING Free training Import Log weight This week 1 of 4 done 21 M 22 T 23 W 24 T F 26 S 27 S Streak 1 week Volume in t · Dec 2 Training summary Pull Day Fri, 25 Dec · 20:24 – 20:26 Duration 01:49 Volume in kg 2045 Sets 5 First time with this training Next time you’ll see how it compares. Progress Deadlift 132.5 kg × 5 · first time new Pull-up +10 kg × 8 · first time new Barbell row 70 kg × 8 · first time new DONE
+native: None [('rev', '9'), ('acked', '9')]
+20:26:55 crashes: 0

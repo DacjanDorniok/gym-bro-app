@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="rev" value="0" />
+    <string name="ex">{&quot;ex-deadlift&quot;:{&quot;bw&quot;:false,&quot;timed&quot;:false},&quot;ex-pull-up&quot;:{&quot;bw&quot;:true,&quot;timed&quot;:false},&quot;ex-barbell-row&quot;:{&quot;bw&quot;:false,&quot;timed&quot;:false}}</string>
+    <string name="idle">{&quot;planId&quot;:&quot;p-t&quot;,&quot;when&quot;:&quot;Today’s plan&quot;,&quot;name&quot;:&quot;Pull Day&quot;,&quot;sub&quot;:&quot;3 exercises · Every day&quot;}</string>
+    <string name="session">{&quot;planId&quot;:&quot;p-t&quot;,&quot;name&quot;:&quot;Pull Day&quot;,&quot;startedAt&quot;:&quot;2026-12-25T20:24:58.902Z&quot;,&quot;status&quot;:&quot;active&quot;,&quot;rest&quot;:90,&quot;entries&quot;:[{&quot;exerciseId&quot;:&quot;ex-deadlift&quot;,&quot;name&quot;:&quot;Deadlift&quot;,&quot;sets&quot;:[{&quot;w&quot;:130,&quot;r&quot;:5,&quot;done&quot;:false},{&quot;w&quot;:130,&quot;r&quot;:5,&quot;done&quot;:false}],&quot;rest&quot;:25},{&quot;exerciseId&quot;:&quot;ex-pull-up&quot;,&quot;name&quot;:&quot;Pull-up&quot;,&quot;sets&quot;:[{&quot;w&quot;:10,&quot;r&quot;:8,&quot;done&quot;:false},{&quot;w&quot;:10,&quot;r&quot;:8,&quot;done&quot;:false}],&quot;rest&quot;:300},{&quot;exerciseId&quot;:&quot;ex-barbell-row&quot;,&quot;name&quot;:&quot;Barbell row&quot;,&quot;sets&quot;:[{&quot;w&quot;:70,&quot;r&quot;:8,&quot;done&quot;:false}]}],&quot;current&quot;:0}</string>
+    <float name="step" value="2.5" />
+    <string name="id">s-4ba3a97e-ec5a-4373-99eb-129dc1227752</string>
+    <boolean name="signedOut" value="false" />
+    <int name="acked" value="0" />
+    <string name="base">{&quot;k&quot;:&quot;s-4ba3a97e-ec5a-4373-99eb-129dc1227752\/0\/0&quot;,&quot;w&quot;:130,&quot;r&quot;:5}</string>
+</map>
