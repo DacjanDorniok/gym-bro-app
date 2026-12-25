@@ -16,7 +16,7 @@ export function setsLabel(sets: SetPlan[], ex?: Pick<Exercise, 'type' | 'timed'>
   const w = sets.map((s) => s.w); const bw = ex?.type === 'bodyweight';
   return `${sets.length} × ${range(sets.map((s) => s.r))}${ex?.timed ? ' s' : ''}${Math.max(...w) > 0 ? ` · ${bw ? '+' : ''}${range(w)} kg` : bw ? '' : ' · 0 kg'}`;
 }
-export function daysLabel(p: Plan) { return p.days.length ? [...p.days].sort().map((d) => DAY_NAMES[d]).join(', ') + (p.every === 2 ? ' · every 2 weeks' : '') : 'Not planned'; }
+export function daysLabel(p: Plan) { return p.days.length ? p.days.length === 7 ? 'Every day' : [...p.days].sort().map((d) => DAY_NAMES[d]).join(', ') + (p.every === 2 ? ' · every 2 weeks' : '') : 'Not planned'; }
 export const countLabel = (n: number) => `${n} exercise${n === 1 ? '' : 's'}`;
 function longDays(p: Plan) {
   const d = [...p.days].sort().map((i) => DAY_NAMES[i]);

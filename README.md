@@ -21,6 +21,12 @@ It's a Progressive Web App: install it on an iPhone from Safari and it runs full
 2. Tap **Share**, then **Add to Home Screen**, then **Add**.
 3. Open Gym Bro from the Home Screen and create your account.
 
+## Android app
+`android/` is a small native shell around this web app. It adds a home screen widget and lock screen controls (Figma frames W1–W3): log sets, change weight and reps, see and extend the rest time. The app loads the live site, so web updates reach it without a new APK; only changes in `android/` need one.
+- Pushing to the `android-app` branch builds it, tests it on an emulator and puts the unsigned APK and screenshots on the `android-build` branch.
+- `android/tools/resources.py` generates fonts, icons, button shapes and widget layouts from the web app's sources.
+- `src/native.tsx` is the bridge. The signing key is not in this repository.
+
 ## Development
 ```bash
 npm install

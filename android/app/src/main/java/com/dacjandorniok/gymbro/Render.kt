@@ -107,7 +107,7 @@ object Render {
         val resting = t.resting; val hasSet = t.setIndex >= 0
 
         if (small) {
-            val sub = if (hasSet) "$pos · ${t.setText}" else pos
+            val sub = if (hasSet && !resting) "$pos · ${t.setText}" else pos
             v.img(R.id.sub, txt(sub, Font.BODY, 12f, MINT, 190f), sub)
             v.show(R.id.small_rest, resting); if (resting) countdown(v, R.id.small_rest, t)
             v.setImageViewResource(R.id.main_icon, if (resting) R.drawable.ic_skip_dark else if (hasSet) R.drawable.ic_check_dark else R.drawable.ic_arrow_right_dark)
@@ -131,7 +131,7 @@ object Render {
 
         val big = if (full) 28f else if (t.weight >= 100 && t.weight % 1 != 0.0) 17f else 20f
         val w = Training.num(t.weight); val r = t.reps.toString()
-        val wl = if (t.bodyWeight) "Extra kg" else if (full) "Weight in kg" else "kg"; val rl = if (t.timed) (if (full) "Seconds" else "sec") else (if (full) "Reps" else "reps")
+        val wl = if (t.bodyWeight) (if (full) "Extra weight in kg" else "+ kg") else if (full) "Weight in kg" else "kg"; val rl = if (t.timed) (if (full) "Seconds" else "sec") else (if (full) "Reps" else "reps")
         v.img(R.id.w_label, txt(wl, Font.BODY, 12f, MUTED), wl); v.img(R.id.w_value, txt(w, Font.MONO_BOLD, big, ICE, 100f), "$w kg")
         v.img(R.id.r_label, txt(rl, Font.BODY, 12f, MUTED), rl); v.img(R.id.r_value, txt(r, Font.MONO_BOLD, big, ICE, 100f), "$r $rl")
         v.tap(R.id.w_minus, act(ctx, "w-"), "Less weight"); v.tap(R.id.w_plus, act(ctx, "w+"), "More weight")
@@ -186,7 +186,7 @@ object Render {
             .setCustomContentView(views(ctx, t, Size.SMALL, true))
             .setCustomBigContentView(views(ctx, t, Size.COMPACT, true))
             .setContentIntent(open(ctx, "live"))
-            .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setSilent(true)
+            .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).build()
     }
