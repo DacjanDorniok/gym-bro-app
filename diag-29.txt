@@ -1,0 +1,32 @@
+Success
+ping 8.8.8.8: 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+ping github.com: 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+ping dacjandorniok.github.io: 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 74.0.3729.185)
+Fri Dec 25 20:29:12 UTC 2026
+12-25 20:29:21.935  1879  1925 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.dacjandorniok.gymbro flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-25 20:29:28.219  1879  1926 I ActivityManager: Start proc 5492:com.android.chrome/u0a133 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-25 20:29:28.835  2063  3429 I aopq    : Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-25 20:29:48.563  1879  2432 I ActivityManager: Force stopping com.dacjandorniok.gymbro appid=10146 user=0: from pid 6517
+12-25 20:29:48.563  1879  2432 I ActivityManager: Killing 4019:com.dacjandorniok.gymbro/u0a146 (adj 0): stop com.dacjandorniok.gymbro
+12-25 20:29:48.570  1879  2432 W ActivityTaskManager: Force removing ActivityRecord{3540c1a u0 com.dacjandorniok.gymbro/.MainActivity t6 f}: app died, no saved state
+12-25 20:29:48.601  1879  2011 W InputDispatcher: channel 'a4dce5 com.dacjandorniok.gymbro/com.dacjandorniok.gymbro.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 20:29:48.601  1879  2011 E InputDispatcher: channel 'a4dce5 com.dacjandorniok.gymbro/com.dacjandorniok.gymbro.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-25 20:29:48.602  1879  2749 E InputDispatcher: Window handle Window{a4dce5 u0 com.dacjandorniok.gymbro/com.dacjandorniok.gymbro.MainActivity} has no registered input channel
+12-25 20:29:48.604  1879  2432 W InputDispatcher: Attempted to unregister already unregistered input channel 'a4dce5 com.dacjandorniok.gymbro/com.dacjandorniok.gymbro.MainActivity (server)'
+12-25 20:29:48.622  1879  2432 I ActivityManager: Killing 4095:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i0 (adj 0): isolated not needed
+12-25 20:29:48.722  1879  3305 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.dacjandorniok.gymbro/.MainActivity} from uid 2000
+12-25 20:29:48.753  1879  1926 I ActivityManager: Start proc 6528:com.dacjandorniok.gymbro/u0a146 for activity {com.dacjandorniok.gymbro/com.dacjandorniok.gymbro.MainActivity}
+12-25 20:29:48.884  6528  6528 W RenderThread: type=1400 audit(0.0:37): avc: denied { write } for name="property_service" dev="tmpfs" ino=6725 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.dacjandorniok.gymbro
+12-25 20:29:48.943  1879  1924 I ActivityTaskManager: Displayed com.dacjandorniok.gymbro/.MainActivity: +192ms
+12-25 20:29:49.026  6528  6528 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-25 20:29:49.036  6528  6528 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-25 20:29:49.041  1879  1926 I ActivityManager: Start proc 6556:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i1 for  {com.dacjandorniok.gymbro/org.chromium.content.app.SandboxedProcessService0}
+12-25 20:29:49.218  6556  6576 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-25 20:29:49.590  6528  6528 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read property 'style' of null", source: about:blank (1)
+12-25 20:29:49.591  6528  6528 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read property 'style' of null", source: about:blank (1)
+12-25 20:29:49.837  6528  6590 I chatty  : uid=10146(com.dacjandorniok.gymbro) Chrome_InProcGp identical 4 lines
+12-25 20:29:52.018  5849  6305 W YouTube : 	at org.chromium.net.impl.CronetUrlRequest.onError(PG:61)
+12-25 20:29:52.657  1879  5559 W NotificationService: Toast already killed. pkg=com.dacjandorniok.gymbro callback=android.app.ITransientNotification$Stub$Proxy@96f39b
+12-25 20:29:55.162  6528  6621 D ProfileInstaller: Skipping profile installation for com.dacjandorniok.gymbro
