@@ -1,4 +1,4 @@
-import type { Session, SessionSet } from './types';
+import type { Exercise, Session, SessionEntry, SessionSet } from './types';
 
 export const uid = (p = '') => p + crypto.randomUUID();
 export const nowIso = () => new Date().toISOString();
@@ -54,8 +54,31 @@ export function num(n: number, d = 1) {
 }
 export const kg = (w: number) => num(w, 2);
 
-export const setVolume = (s: SessionSet) => (s.done ? s.w * s.r : 0);
-export function sessionVolume(s: Session) { return s.entries.reduce((a, e) => a + e.sets.reduce((b, x) => b + setVolume(x), 0), 0); }
+/** One set as text: "80 kg × 8", "+10 kg × 8", "12 reps", "60 s". */
+export function setText(ex: Pick<Exercise, 'type' | 'timed'> | undefined, w: number, r: number) {
+  const bw = ex?.type === 'bodyweight';
+  const amount = ex?.timed ? `${r} s` : `${r}`;
+  if (bw && !w) return ex?.timed ? amount : `${r} reps`;
+  return `${bw ? '+' : ''}${kg(w)} kg × ${amount}`;
+}
+
+// ---------- Rest time ----------
+export const REST_MIN = 15;
+export const REST_MAX = 600;
+/** The rest that applies to an exercise. `base` is the training's rest time (0 = timer off). */
+export function restFor(base: number, own?: number) { return base > 0 ? own ?? base : 0; }
+/** "90 s", "2 min", "2:30 min". */
+export function fmtRest(sec: number) {
+  if (sec < 120) return `${sec} s`;
+  return sec % 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} min` : `${sec / 60} min`;
+}
+/** "1:30", used on the stepper and the preset chips. */
+export const restClock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+/** Volume of one set. Body-weight exercises count the body weight plus any extra weight. */
+export const setVolume = (s: SessionSet, bodyKg = 0) => (s.done ? (s.w + bodyKg) * s.r : 0);
+export const entryVolume = (e: SessionEntry) => e.sets.reduce((b, x) => b + setVolume(x, e.bodyKg), 0);
+export function sessionVolume(s: Session) { return s.entries.reduce((a, e) => a + entryVolume(e), 0); }
 export function sessionSets(s: Session) { return s.entries.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0); }
 export function sessionDuration(s: Session) {
   const end = s.endedAt ? new Date(s.endedAt).getTime() : Date.now();

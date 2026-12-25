@@ -9,7 +9,7 @@ const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify('1.3 · ' + stamp) },
+  define: { __APP_VERSION__: JSON.stringify('2.0 · ' + stamp) },
   plugins: [
     react(),
     VitePWA({

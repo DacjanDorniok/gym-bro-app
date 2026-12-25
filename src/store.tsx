@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { allRecords, openUserDb, putRecords, getMeta, setMeta } from './lib/db';
 import { syncNow, supabase, type AppUser, type SyncState } from './lib/cloud';
 import { seedExercises } from './data/seed';
-import type { BodyWeight, Exercise, Kind, Plan, Profile, Rec, Session, SessionEntry } from './lib/types';
+import type { BodyWeight, Exercise, Kind, Measure, Plan, Profile, Rec, Session, SessionEntry } from './lib/types';
 import { nowIso, uid } from './lib/util';
 
 type Entity<T> = { id: string; data: T; updated_at: string };
@@ -16,6 +16,7 @@ export interface Store {
   sessions: Entity<Session>[]; // finished, newest first
   active: Entity<Session> | null;
   weights: Entity<BodyWeight>[]; // newest first
+  measures: Entity<Measure>[]; // newest first
   profile: Profile;
   sync: SyncState;
   lastSynced?: string;
@@ -137,12 +138,19 @@ export function StoreProvider({ user, children }: { user: AppUser; children: Rea
     const of = <T,>(k: Kind) => live.filter((r) => r.kind === k) as unknown as Entity<T>[];
     const exercises = of<Exercise>('exercise').sort((a, b) => a.data.name.localeCompare(b.data.name));
     const plans = of<Plan>('plan').sort((a, b) => (a.data.createdAt < b.data.createdAt ? -1 : 1));
-    const allS = of<Session>('session');
+    const weights = of<BodyWeight>('bodyweight').sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+    const measures = of<Measure>('measure').sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+    const exMap = new Map(exercises.map((e) => [e.id, e.data]));
+    // Body-weight exercises count the body weight logged on or before the session (or the first one after it).
+    const bodyAt = (iso: string) => (weights.find((w) => w.data.date <= iso.slice(0, 10)) || weights[weights.length - 1])?.data.kg;
+    const allS = of<Session>('session').map((s) => ({ ...s, data: { ...s.data, entries: s.data.entries.map((e) => {
+      const ex = exMap.get(e.exerciseId);
+      return { ...e, bodyKg: ex?.type === 'bodyweight' && !ex.timed ? bodyAt(s.data.startedAt) : undefined };
+    }) } }));
     const sessions = allS.filter((s) => s.data.status === 'done').sort((a, b) => (a.data.startedAt < b.data.startedAt ? 1 : -1));
     const active = allS.filter((s) => s.data.status === 'active').sort((a, b) => (a.data.startedAt < b.data.startedAt ? 1 : -1))[0] || null;
-    const weights = of<BodyWeight>('bodyweight').sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
     const profile = { ...DEFAULT_PROFILE, ...((recs.get('profile')?.data as Profile) || {}) };
-    return { exercises, exMap: new Map(exercises.map((e) => [e.id, e.data])), plans, sessions, active, weights, profile };
+    return { exercises, exMap, plans, sessions, active, weights, measures, profile };
   }, [recs]);
 
   const startSession: Store['startSession'] = useCallback((o) => {
@@ -164,7 +172,17 @@ export function StoreProvider({ user, children }: { user: AppUser; children: Rea
     const cur = recsRef.current.get(a.id)?.data as Session;
     // drop sets that were never done; drop exercises with no done sets
     const entries = cur.entries.map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) })).filter((e) => e.sets.length);
-    save('session', a.id, { ...cur, entries, status: 'done', endedAt: nowIso(), restUntil: undefined });
+    save('session', a.id, { ...cur, entries, status: 'done', endedAt: nowIso(), restUntil: undefined, restTotal: undefined });
+    // Next time the training starts with the weights used today.
+    const plan = cur.planId ? recsRef.current.get(cur.planId) : undefined;
+    if (cur.planId && plan && !plan.deleted) {
+      const p = plan.data as Plan;
+      const items = p.items.map((it) => {
+        const done = entries.find((e) => e.exerciseId === it.exerciseId)?.sets;
+        return done?.length ? { ...it, sets: it.sets.map((st, i) => ({ ...st, w: (done[i] || done[done.length - 1]).w })) } : it;
+      });
+      save('plan', cur.planId, { ...p, items });
+    }
     return a.id;
   }, [derived.active, save]);
 

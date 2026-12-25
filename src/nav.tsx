@@ -1,16 +1,22 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import type { Exercise } from './lib/types';
 
 export type Tab = 'home' | 'exercises' | 'training' | 'stats';
 export type Route =
   | { name: 'plan'; id: string }
   | { name: 'planEdit'; id?: string; addExerciseId?: string }
+  | { name: 'planStats'; id: string }
   | { name: 'exercise'; id: string }
-  | { name: 'exerciseEdit'; id?: string }
+  | { name: 'exerciseEdit'; id?: string; onCreated?: (id: string, ex: Exercise) => void } // onCreated: go back and hand over the new exercise
+  | { name: 'exerciseProgress'; id: string }
+  | { name: 'addToTraining'; exerciseId: string }
   | { name: 'live' }
   | { name: 'summary'; id: string }
   | { name: 'sessionDetail'; id: string }
   | { name: 'profile' }
   | { name: 'import' };
+
+export interface ExFilter { q: string; group: string; equipment: string[] }
 
 interface Nav {
   tab: Tab;
@@ -22,8 +28,8 @@ interface Nav {
   reset: (t?: Tab) => void;
   statsTab: string;
   setStatsTab: (s: string) => void;
-  exFilter: { q: string; muscle: string };
-  setExFilter: (f: { q: string; muscle: string }) => void;
+  exFilter: ExFilter;
+  setExFilter: (f: Partial<ExFilter>) => void;
 }
 
 const NavCtx = createContext<Nav | null>(null);
@@ -33,7 +39,8 @@ export function NavProvider({ children }: { children: ReactNode }) {
   const [tab, setTabS] = useState<Tab>('home');
   const [stack, setStack] = useState<Route[]>([]);
   const [statsTab, setStatsTab] = useState('Overview');
-  const [exFilter, setExFilter] = useState({ q: '', muscle: 'All' });
+  const [exFilter, setExFilterS] = useState<ExFilter>({ q: '', group: 'All', equipment: [] });
+  const setExFilter = useCallback((f: Partial<ExFilter>) => setExFilterS((x) => ({ ...x, ...f })), []);
   const setTab = useCallback((t: Tab) => { setTabS(t); setStack([]); }, []);
   const push = useCallback((r: Route) => setStack((s) => [...s, r]), []);
   const pop = useCallback(() => setStack((s) => s.slice(0, -1)), []);

@@ -9,11 +9,11 @@ export function useStart() {
   const store = useStore();
   const nav = useNav();
 
-  const entryFor = useCallback((exerciseId: string, planned?: { w: number; r: number }[]): SessionEntry | null => {
+  const entryFor = useCallback((exerciseId: string, planned?: { w: number; r: number }[], rest?: number): SessionEntry | null => {
     const ex = store.exMap.get(exerciseId); if (!ex) return null;
     const base = planned && planned.length ? planned : lastSetsFor(exerciseId, store.sessions) || ex.defaultSets;
     const sets = (base.length ? base : [{ w: 0, r: 10 }]).map((s) => ({ w: s.w, r: s.r, done: false }));
-    return { exerciseId, name: ex.name, sets };
+    return { exerciseId, name: ex.name, sets, ...(rest !== undefined ? { rest } : {}) };
   }, [store.exMap, store.sessions]);
 
   const guard = useCallback((go: () => void) => {
@@ -24,8 +24,12 @@ export function useStart() {
   const startPlan = useCallback((planId: string, startAt = 0) => guard(() => {
     const p = store.plans.find((x) => x.id === planId); if (!p) return;
     const plan: Plan = p.data;
-    const entries = plan.items.map((it) => entryFor(it.exerciseId, it.sets)).filter(Boolean) as SessionEntry[];
-    store.startSession({ planId, name: plan.name, entries, rest: plan.rest, startAt });
+    // deleted exercises are left out, so find the start position again by item, not by index
+    const made = [...plan.items, ...(plan.oneOff || [])].map((it, i) => ({ i, e: entryFor(it.exerciseId, it.sets, it.rest) })).filter((x) => x.e);
+    const entries = made.map((x) => x.e) as SessionEntry[];
+    const at = Math.max(0, made.findIndex((x) => x.i === startAt));
+    if (plan.oneOff?.length) store.save<Plan>('plan', planId, { ...plan, oneOff: undefined });
+    store.startSession({ planId, name: plan.name, entries, rest: plan.rest, startAt: at });
     nav.reset(); nav.push({ name: 'live' });
   }), [guard, store, entryFor, nav]);
 

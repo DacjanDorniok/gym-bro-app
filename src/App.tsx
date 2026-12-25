@@ -4,8 +4,8 @@ import { StoreProvider, useStore } from './store';
 import { NavProvider, useNav, type Tab } from './nav';
 import { AuthScreen } from './screens/Auth';
 import { Home } from './screens/Home';
-import { Trainings, PlanDetail, PlanEdit } from './screens/Trainings';
-import { Exercises, ExerciseDetail, ExerciseEdit } from './screens/Exercises';
+import { Trainings, PlanDetail, PlanEdit, PlanStats } from './screens/Trainings';
+import { AddToTraining, Exercises, ExerciseDetail, ExerciseEdit, ExerciseProgress } from './screens/Exercises';
 import { Live, Summary, SessionDetail } from './screens/Live';
 import { Stats } from './screens/Stats';
 import { Profile } from './screens/Profile';
@@ -59,20 +59,24 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
   if (!store.ready) return <div className="app" style={{ alignItems: 'center', justifyContent: 'center' }}><span className="spinner t-accent" /></div>;
   const top = nav.stack[nav.stack.length - 1];
   const showNav = !top;
+  const showLive = showNav && !!store.active && nav.tab !== 'home'; // Home has its own card for a running training
   return (
-    <div className="app">
-      <div className="screen" key={'tab-' + nav.tab}>
+    <div className={`app ${showLive ? 'has-live' : ''}`}>
+      <div className="screen" key={'tab-' + nav.tab} inert={!!top}>
         {nav.tab === 'home' && <Home />}
         {nav.tab === 'exercises' && <Exercises />}
         {nav.tab === 'training' && <Trainings />}
         {nav.tab === 'stats' && <Stats />}
       </div>
       {nav.stack.map((r, i) => (
-        <div key={i + r.name} className={`screen ${r.name === 'live' ? 'live fade-in' : 'push-in'}`} style={{ zIndex: 10 + i }}>
+        <div key={i + r.name} className={`screen ${r.name === 'live' ? 'live fade-in' : 'push-in'}`} style={{ zIndex: 10 + i }} inert={i < nav.stack.length - 1}>
           {r.name === 'plan' && <PlanDetail id={r.id} />}
           {r.name === 'planEdit' && <PlanEdit id={r.id} addExerciseId={r.addExerciseId} />}
           {r.name === 'exercise' && <ExerciseDetail id={r.id} />}
-          {r.name === 'exerciseEdit' && <ExerciseEdit id={r.id} />}
+          {r.name === 'exerciseEdit' && <ExerciseEdit id={r.id} onCreated={r.onCreated} />}
+          {r.name === 'exerciseProgress' && <ExerciseProgress id={r.id} />}
+          {r.name === 'addToTraining' && <AddToTraining exerciseId={r.exerciseId} />}
+          {r.name === 'planStats' && <PlanStats id={r.id} />}
           {r.name === 'live' && <Live />}
           {r.name === 'summary' && <Summary id={r.id} />}
           {r.name === 'sessionDetail' && <SessionDetail id={r.id} />}
@@ -80,7 +84,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
           {r.name === 'import' && <ImportScreen />}
         </div>
       ))}
-      {showNav && store.active && <LiveBar />}
+      {showLive && <LiveBar />}
       {showNav && (
         <nav className="nav">
           {TABS.map((t) => (
