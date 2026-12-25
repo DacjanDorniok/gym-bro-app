@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -39,13 +43,14 @@ jobs:
       - name: Emulator test
         uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
+        timeout-minutes: 13
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: OUT=/tmp/out bash android/tools/test.sh android/app/build/outputs/apk/debug/app-debug.apk
+          script: OUT=/tmp/out timeout -k 5 420 bash android/tools/test.sh android/app/build/outputs/apk/debug/app-debug.apk
       - name: Results
         if: always()
         run: |

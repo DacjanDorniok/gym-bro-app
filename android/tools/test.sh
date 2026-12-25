@@ -1,13 +1,13 @@
 #!/bin/bash
 # Emulator test of the test build. Leaves screenshots and a log in $OUT.
 OUT=${OUT:-/tmp/out}; mkdir -p $OUT; P=com.dacjandorniok.gymbro.test; D=$(dirname $0)
-log() { echo "$@" | tee -a $OUT/test.log; }
-shot() { adb exec-out screencap -p > $OUT/$1.png; }
-js() { node $D/cdp.mjs "$1" 2>&1 | tee -a $OUT/test.log; }
+log() { echo "$(date +%T) $@" | tee -a $OUT/test.log; }
+shot() { timeout 15 adb exec-out screencap -p > $OUT/$1.png; }
+js() { timeout 15 node $D/cdp.mjs "$1" 2>&1 | tee -a $OUT/test.log; }
 state() { adb shell run-as $P cat shared_prefs/training.xml > $OUT/$1.xml 2>&1; }
-connect() { for i in $(seq 1 20); do S=$(adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | tail -1 | tr -d '\r'); [ -n "$S" ] && adb forward tcp:9222 localabstract:$S > /dev/null && curl -s localhost:9222/json | grep -q webSocket && return; sleep 1; done; log "no webview"; }
+connect() { for i in $(seq 1 20); do S=$(adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | tail -1 | tr -d '\r'); [ -n "$S" ] && adb forward tcp:9222 localabstract:$S > /dev/null && curl -s -m 5 localhost:9222/json | grep -q webSocket && return; sleep 1; done; log "no webview"; }
 tapdesc() { # tap the element with this content description
-  for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull -q /sdcard/ui.xml $OUT/ui.xml > /dev/null 2>&1
+  for i in 1 2 3 4; do timeout 14 adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull -q /sdcard/ui.xml $OUT/ui.xml > /dev/null 2>&1
     XY=$(python3 - "$1" "$OUT/ui.xml" <<'PY'
 import re,sys
 try: s=open(sys.argv[2],encoding='utf8').read()
@@ -22,7 +22,7 @@ adb reverse tcp:4173 tcp:4173
 adb install -r "$1" | tee -a $OUT/test.log
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
-adb shell am start -W -n $P/com.dacjandorniok.gymbro.MainActivity | tee -a $OUT/test.log; sleep 8; connect
+timeout 40 adb shell am start -W -n $P/com.dacjandorniok.gymbro.MainActivity | tee -a $OUT/test.log; sleep 8; connect
 js "localStorage.setItem('gb-local-accounts', JSON.stringify([{id:'local-t',email:'t@example.com',name:'Test',salt:'x',hash:'x'}])); localStorage.setItem('gb-local-session','local-t'); location.reload(); 'account'"; sleep 6; connect
 js "$(cat $D/seed.js)"; sleep 6; connect
 js "JSON.stringify({bridge:!!window.GymBroNative, sat:document.documentElement.style.cssText, nav:!!document.querySelector('.nav'), h:innerHeight})"; shot 01_home; state 01_idle
