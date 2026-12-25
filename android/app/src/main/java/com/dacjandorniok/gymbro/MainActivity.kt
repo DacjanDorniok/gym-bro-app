@@ -6,10 +6,15 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ValueCallback
@@ -90,9 +95,10 @@ class MainActivity : ComponentActivity() {
                 if (r.url.host == url.host && (r.url.path ?: "").startsWith(url.path ?: "/")) return false
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, r.url)) }; return true
             }
+            override fun onPageStarted(v: WebView, u: String, f: Bitmap?) { if (u.startsWith(BuildConfig.APP_URL)) failed = false }
             override fun onPageCommitVisible(v: WebView, u: String) = insets()
             override fun onPageFinished(v: WebView, u: String) = insets()
-            override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) { if (r.isForMainFrame) offline() }
+            override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) { if (r.isForMainFrame) { Log.w("GymBro", "load failed: ${e.errorCode} ${e.description}"); offline(e.description.toString()) } }
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
@@ -108,14 +114,28 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() { if (proxy != null) send(JSONObject().put("type", "back")) else moveTaskToBack(true) }
         })
         opened(intent)
-        web.loadUrl(BuildConfig.APP_URL)
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
+        load()
     }
 
     private fun insets() = web.evaluateJavascript("(()=>{const s=document.documentElement.style;s.setProperty('--sat','${sat}px');s.setProperty('--sab','${sab}px')})()", null)
 
-    private fun offline() = web.loadDataWithBaseURL(null, """<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0a0e15;color:#e7f2f6;font:16px sans-serif;text-align:center">
-        <b style="font-size:22px">No connection</b><span style="color:#a6d2e2;max-width:280px">Gym Bro needs the internet the first time you open it. After that it also works offline.</span>
-        <a href="${BuildConfig.APP_URL}" style="background:#47d5aa;color:#040508;padding:14px 28px;border-radius:9px;font-weight:700;text-decoration:none">Try again</a></body>""", "text/html", "utf-8", null)
+    private var failed = false
+    private fun offline(why: String) { failed = true; page("No connection", "Gym Bro needs the internet the first time you open it. After that it also works offline.", "Try again", BuildConfig.APP_URL, why) }
+    private fun page(title: String, text: String, button: String, link: String, small: String = "") = web.loadDataWithBaseURL(null, """<meta name="viewport" content="width=device-width"><body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0a0e15;color:#e7f2f6;font:16px sans-serif;text-align:center">
+        <b style="font-size:22px">$title</b><span style="color:#a6d2e2;max-width:280px;line-height:1.45">$text</span>
+        <a href="$link" style="background:#47d5aa;color:#040508;padding:14px 28px;border-radius:9px;font-weight:700;text-decoration:none">$button</a><small style="color:#4e6aa2">$small</small></body>""", "text/html", "utf-8", null)
+
+    /** Load again by itself as soon as there is a connection. */
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { if (failed && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) runOnUiThread { if (failed) { failed = false; web.loadUrl(BuildConfig.APP_URL) } } }
+    }
+    private fun load() {
+        val v = WebViewCompat.getCurrentWebViewPackage(this)
+        val major = v?.versionName?.substringBefore('.')?.toIntOrNull() ?: 0
+        if (major in 1..110) page("Update needed", "This phone's web engine is too old for Gym Bro. Update “Android System WebView” and “Chrome” in the Play Store, then open the app again.", "Open Play Store", "https://play.google.com/store/apps/details?id=${v?.packageName}", "Version ${v?.versionName}")
+        else web.loadUrl(BuildConfig.APP_URL)
+    }
 
     private fun receive(m: JSONObject) {
         val t = Training.load(this)
@@ -153,5 +173,5 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); opened(i) }
     override fun onStart() { super.onStart(); visible = true }
     override fun onStop() { visible = false; super.onStop() }
-    override fun onDestroy() { proxy = null; web.destroy(); super.onDestroy() }
+    override fun onDestroy() { proxy = null; getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network); web.destroy(); super.onDestroy() }
 }
