@@ -88,15 +88,15 @@ gap = lambda w=1, h=1: T('ImageView', None, dp(w), dp(h), importantForAccessibil
 chrono = lambda id, size, color, **k: T('Chronometer', id, k.pop('w', 'wrap_content'), k.pop('h', 'wrap_content'), textColor=color, textSize=dp(size), typeface='monospace', includeFontPadding='false', maxLines='1', **k)
 VOLT, MUTED = '#FFDFD129', '#FF79A1CA'
 def stepper(p, kind, full):
-    bw = 90 if full else 44; ic = 24 if full else 20
-    b = lambda side: T('ImageView', f'{p}_{side}', dp(bw), 'match_parent', background=f'@drawable/bg_{kind}_{side}', src=f'@drawable/ic_{side}_dark', scaleType='centerInside', padding=dp(8 if full else 10))
+    bw = 90 if full else 38
+    b = lambda side: T('ImageView', f'{p}_{side}', dp(bw), 'match_parent', background=f'@drawable/bg_{kind}_{side}', src=f'@drawable/ic_{side}_dark', scaleType='centerInside', padding=dp(8 if full else 9))
     mid = col(img(f'{p}_label') + gap(1, 6 if full else 1) + img(f'{p}_value'), w='0dp', layout_weight='1', gravity='center')
     lp = dict(w='match_parent', h='0dp') if full else dict(w='0dp', h='match_parent')
-    return row(b('minus') + mid + b('plus'), layout_weight='1', background='@drawable/bg_raised', padding=dp(12 if full else 5), **lp)
-def main_btn(): return row(img('main_icon', w='16dp', h='16dp', importantForAccessibility='no') + gap(8) + img('main_label', importantForAccessibility='no'), id='main', w='0dp', h='40dp', layout_weight='1', gravity='center', background='@drawable/btn_primary')
+    return row(b('minus') + mid + b('plus'), layout_weight='1', background='@drawable/bg_raised', padding=dp(12 if full else 4), **lp)
+def main_btn(g=8): return row(img('main_icon', w='16dp', h='16dp', importantForAccessibility='no') + gap(g) + img('main_label', importantForAccessibility='no'), id='main', w='0dp', h='40dp', layout_weight='1', gravity='center', background='@drawable/btn_primary')
 second = row(img(None, w='16dp', h='16dp', src='@drawable/ic_plus_mint', importantForAccessibility='no') + gap(8) + img('second_label', importantForAccessibility='no'), id='second', w='0dp', h='40dp', layout_weight='1', gravity='center', background='@drawable/btn_secondary', layout_marginEnd='10dp', visibility='gone')
-rnd = lambda id, icon: T('ImageView', id, '40dp', '40dp', background='@drawable/bg_round', src=f'@drawable/ic_{icon}_light', padding='10dp', layout_marginStart='8dp')
-buttons = lambda mt: row(second + main_btn() + row(rnd('add', 'plus') + rnd('skip', 'skip') + rnd('next', 'arrow_right'), id='icons', w='wrap_content'), layout_marginTop=dp(mt))
+rnd = lambda id, icon, z=40, m=8: T('ImageView', id, dp(z), dp(z), background='@drawable/bg_round', src=f'@drawable/ic_{icon}_light', padding=dp((z - 20) // 2), layout_marginStart=dp(m))
+buttons = lambda mt, z=40, m=8, g=8: row(second + main_btn(g) + row(rnd('add', 'plus', z, m) + rnd('skip', 'skip', z, m) + rnd('next', 'arrow_right', z, m), id='icons', w='wrap_content'), layout_marginTop=dp(mt))
 less = lambda id: T('ImageView', id, '76dp', '40dp', background='@drawable/btn_outline', scaleType='center')
 
 root = lambda body, pad, **k: f'<LinearLayout {NS} android:id="@+id/root" android:layout_width="match_parent" android:layout_height="{k.get("h", "match_parent")}" android:orientation="{k.get("o", "vertical")}" android:gravity="{k.get("g", "center_vertical")}" android:background="@drawable/bg_card" android:padding="{pad}dp">{body}</LinearLayout>'
@@ -115,7 +115,7 @@ compact = root(
     T('FrameLayout', None, 'match_parent', 'wrap_content',
       row(stepper('w', 'weight', False) + gap(8) + stepper('r', 'reps', False), id='steppers', h='52dp', layout_marginTop='8dp') +
       row(less('rest_less') + T('FrameLayout', None, '0dp', 'match_parent', chrono('rest_time', 34, VOLT, textStyle='bold', layout_gravity='center'), layout_weight='1') + less('rest_more'), id='rest', h='52dp', layout_marginTop='8dp', visibility='gone')) +
-    buttons(8), 12)
+    buttons(8, 36, 6, 6), 12)
 put('layout/live_compact.xml', compact)
 small = root(col(img('name') + img('sub'), w='0dp', layout_weight='1') + chrono('small_rest', 20, VOLT, textStyle='bold', layout_marginEnd='12dp', visibility='gone') +
     T('FrameLayout', 'main', '36dp', '36dp', img('main_icon', w='18dp', h='18dp', layout_gravity='center', importantForAccessibility='no'), background='@drawable/bg_round_mint'), 0, o='horizontal').replace('android:padding="0dp"', 'android:paddingStart="14dp" android:paddingEnd="8dp" android:paddingTop="4dp" android:paddingBottom="4dp"')

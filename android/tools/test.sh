@@ -29,20 +29,33 @@ js "JSON.stringify({bridge:!!window.GymBroNative, sat:document.documentElement.s
 log "--- widget"
 js "window.GymBroNative.postMessage(JSON.stringify({type:'addWidget'})); 'pin'"; sleep 4; shot 02_pin; tapdesc "Add to home screen" || tapdesc "ADD TO HOME SCREEN" || tapdesc "Add automatically"; sleep 3
 adb shell input keyevent HOME; sleep 3; shot 03_widget_idle
-log "--- start from the widget"; tapdesc "Start training"; sleep 5; shot 04_live; state 04_live; js "document.querySelector('.screen.live')?.innerText.replace(/\n/g,' ')"
+log "--- start from the widget"; tapdesc "Start training"; sleep 6; shot 04_live; state 04_live; js "document.querySelector('.screen.live')?.innerText.replace(/\n/g,' ')"
+
+# From here a clock is ticking on screen, which uiautomator cannot handle: tap fixed places (Pixel 6, 1080x2400).
+tap() { adb shell input tap $1 $2; log "tap $3"; }
+MAIN="350 1342"; WPLUS="831 687"
+val() { adb shell run-as $P cat shared_prefs/training.xml | python3 -c "
+import sys,re,html,json
+x=html.unescape(sys.stdin.read()); m=re.search(r'name=\"session\">(.*?)</string>',x,re.S)
+s=json.loads(m[1]) if m else None
+print('native:', None if not s else dict(cur=s['current'],sets=[[('x' if q['done'] else '-')+str(q['w'])+'x'+str(q['r']) for q in e['sets']] for e in s['entries']],rest=s.get('restUntil')), re.findall(r'name=\"(rev|acked)\" value=\"(\d+)\"',x))" | tee -a $OUT/test.log; }
 adb shell input keyevent HOME; sleep 2; shot 05_widget_live
-tapdesc "More weight"; sleep 1; shot 06_widget_changed; state 06
-tapdesc "Log 132.5 kg × 5"; sleep 2; shot 07_widget_rest; state 07
-log "--- lock screen"; adb shell input keyevent SLEEP; sleep 2; adb shell input keyevent WAKEUP; sleep 3; shot 08_lock; adb shell dumpsys notification --noredact > $OUT/notif1.txt
-sleep 16; shot 09_lock_rest_over; state 09; adb shell dumpsys notification --noredact > $OUT/notif2.txt
-adb shell input swipe 540 1500 540 1900 300; sleep 2; shot 10_lock_expand
-tapdesc "Complete set" || tapdesc "Same as last" || tapdesc "Log 132.5 kg × 5"; sleep 2; shot 11_lock_done; state 11
-adb shell input keyevent 82; sleep 1; adb shell input swipe 540 1800 540 400 200; sleep 2; adb shell cmd statusbar expand-notifications; sleep 2; shot 12_shade; adb shell cmd statusbar collapse; sleep 1
-log "--- back in the app"; adb shell am start -n $P/com.dacjandorniok.gymbro.MainActivity > /dev/null; sleep 4; connect; shot 13_app; js "document.querySelector('.screen.live')?.innerText.replace(/\n/g,' ')"
-adb shell input keyevent BACK; sleep 2; js "'after back: '+(document.querySelector('.screen.live')?'live':'tabs')"; shot 14_back
-adb shell input keyevent HOME; sleep 2; shot 15_widget_pullup; tapdesc "Skip rest"; sleep 1; for i in 1 2 3; do tapdesc "Same as last"; sleep 1; tapdesc "Skip rest"; sleep 1; done; shot 16_widget_done; state 16
-tapdesc "Finish"; sleep 4; connect; shot 17_finish; js "document.querySelector('.dialog')?.innerText.replace(/\n/g,' ')"; js "[...document.querySelectorAll('.dialog .btn')][0]?.click(); 'finish'"; sleep 3; shot 18_summary; js "document.querySelector('.screen:last-of-type')?.innerText.replace(/\n/g,' ').slice(0,300)"; state 18
-adb shell input keyevent HOME; sleep 2; shot 19_widget_after
-adb logcat -d > $OUT/logcat_full.txt; grep -E "AndroidRuntime|gymbro|RemoteViews|AppWidget" $OUT/logcat_full.txt | tail -200 > $OUT/logcat.txt; rm $OUT/logcat_full.txt
-grep -c "FATAL EXCEPTION" $OUT/logcat.txt | xargs echo crashes: | tee -a $OUT/test.log
+tap $WPLUS "more weight"; sleep 2; shot 06_widget_changed; val
+tap $MAIN "log set"; sleep 2; shot 07_widget_rest; val
+log "--- lock screen"; adb shell locksettings set-disabled false; adb shell input keyevent SLEEP; sleep 2; adb shell input keyevent WAKEUP; sleep 3; shot 08_lock; timeout 15 adb shell dumpsys window | grep -m2 -E "mDreamingLockscreen|isKeyguardShowing|showing=" | tee -a $OUT/test.log
+sleep 18; shot 09_lock_rest_over; val; timeout 15 adb shell dumpsys notification --noredact > $OUT/notif2.txt; grep -E "channel=(live|rest_over)|android.title=" $OUT/notif2.txt | head -8 >> $OUT/test.log
+sleep 4; adb shell input swipe 540 1150 540 1500 250; sleep 2; shot 10_lock_expand
+log "--- unlock, app closed by the system"; adb shell input keyevent 82; sleep 1; adb shell input swipe 540 1900 540 400 200; sleep 2; adb shell input keyevent HOME; sleep 2; adb shell am kill $P; sleep 1; log "pid after kill: '$(adb shell pidof $P)'"; shot 11_home
+tap $MAIN "same as last (set 2)"; sleep 3; shot 12_rest2; val
+adb shell cmd statusbar expand-notifications; sleep 3; shot 13_shade_rest; adb shell cmd statusbar collapse; sleep 2
+tap $MAIN "skip rest"; sleep 2; shot 14_pullup; val
+adb shell cmd statusbar expand-notifications; sleep 3; shot 15_shade; adb shell cmd statusbar collapse; sleep 2
+log "--- back in the app"; adb shell am start -n $P/com.dacjandorniok.gymbro.MainActivity > /dev/null; sleep 8; connect; shot 16_app; js "document.querySelector('.screen')?.innerText.replace(/\n/g,' ').slice(0,200)"; val
+js "[...document.querySelectorAll('.btn')].find(b=>/resume/i.test(b.textContent)).click(); 'resume'"; sleep 2; js "document.querySelector('.screen.live')?.innerText.replace(/\n/g,' ')"
+js "[...document.querySelectorAll('.btn')].find(b=>/complete set/i.test(b.textContent)).click(); 'complete in app'"; sleep 2; val; adb shell input keyevent BACK; sleep 2; js "'after back: '+(document.querySelector('.screen.live')?'live':'tabs')"; adb shell input keyevent HOME; sleep 2; shot 17_after_app
+tap $MAIN "skip rest"; sleep 2; tap $MAIN "same as last"; sleep 2; val; tap $MAIN "skip rest"; sleep 2; shot 18_row; tap $MAIN "same as last"; sleep 2; shot 19_done; val
+tap "800 1342" "" "finish"; sleep 5; connect; shot 20_finish; js "document.querySelector('.dialog')?.innerText.replace(/\n/g,' ')"; js "[...document.querySelectorAll('.dialog .btn')][0]?.click(); 'finish'"; sleep 3; shot 21_summary; js "document.querySelector('.app').innerText.replace(/\n/g,' ').slice(0,900)"; val
+adb shell input keyevent HOME; sleep 2; shot 22_widget_after
+adb logcat -d > $OUT/logcat_full.txt; grep -E "AndroidRuntime|gymbro|RemoteViews" $OUT/logcat_full.txt | tail -200 > $OUT/logcat.txt; rm $OUT/logcat_full.txt
+log "crashes: $(grep -c 'FATAL EXCEPTION' $OUT/logcat.txt)"
 exit 0

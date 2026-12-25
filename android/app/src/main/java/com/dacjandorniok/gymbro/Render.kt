@@ -67,10 +67,10 @@ object Render {
     private fun RemoteViews.img(id: Int, b: Bitmap, say: String) { setImageViewBitmap(id, b); setContentDescription(id, say); setViewVisibility(id, View.VISIBLE) }
     private fun RemoteViews.show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
     private fun RemoteViews.tap(id: Int, pi: PendingIntent, say: String) { setOnClickPendingIntent(id, pi); setContentDescription(id, say) }
-    private fun RemoteViews.main(ctx: Context, icon: Int, label: String, pi: PendingIntent) {
+    private fun RemoteViews.main(ctx: Context, icon: Int, label: String, pi: PendingIntent, say: String = label, dp: Float = 13f) {
         setImageViewResource(R.id.main_icon, icon)
-        setImageViewBitmap(R.id.main_label, Art.text(ctx, label.uppercase(), Font.BUTTON, 13f, VOID, 190f, .06f))
-        tap(R.id.main, pi, label)
+        setImageViewBitmap(R.id.main_label, Art.text(ctx, label.uppercase(), Font.BUTTON, dp, VOID, 190f, .06f))
+        tap(R.id.main, pi, say)
     }
 
     fun views(ctx: Context, t: Training, size: Size, inNotification: Boolean = false): RemoteViews {
@@ -129,7 +129,7 @@ object Render {
         }
         if (!hasSet) { v.main(ctx, R.drawable.ic_arrow_right_dark, "Next exercise", act(ctx, "next")); return v }
 
-        val big = if (full) 28f else 20f
+        val big = if (full) 28f else if (t.weight >= 100 && t.weight % 1 != 0.0) 17f else 20f
         val w = Training.num(t.weight); val r = t.reps.toString()
         val wl = if (t.bodyWeight) "Extra kg" else if (full) "Weight in kg" else "kg"; val rl = if (t.timed) (if (full) "Seconds" else "sec") else (if (full) "Reps" else "reps")
         v.img(R.id.w_label, txt(wl, Font.BODY, 12f, MUTED), wl); v.img(R.id.w_value, txt(w, Font.MONO_BOLD, big, ICE, 100f), "$w kg")
@@ -137,7 +137,8 @@ object Render {
         v.tap(R.id.w_minus, act(ctx, "w-"), "Less weight"); v.tap(R.id.w_plus, act(ctx, "w+"), "More weight")
         v.tap(R.id.r_minus, act(ctx, "r-"), "Fewer reps"); v.tap(R.id.r_plus, act(ctx, "r+"), "More reps")
         // W1 "Same as last" while nothing was changed, W2 "Log 12 kg × 15" after a change
-        if (t.unchanged) v.main(ctx, R.drawable.ic_repeat_dark, "Same as last", act(ctx, "done")) else v.main(ctx, R.drawable.ic_check_dark, "Log ${t.setText}", act(ctx, "done"))
+        if (t.unchanged) v.main(ctx, R.drawable.ic_repeat_dark, "Same as last", act(ctx, "done"), dp = if (full) 13f else 12f)
+        else v.main(ctx, R.drawable.ic_check_dark, if (full) "Log ${t.setText}" else "Log set", act(ctx, "done"), "Log ${t.setText}")
         v.tap(R.id.add, act(ctx, "add"), "Add set"); v.tap(R.id.skip, act(ctx, "skip"), "Skip set"); v.tap(R.id.next, act(ctx, "next"), "Next exercise")
         v.show(R.id.next, t.count > 1)
         return v
